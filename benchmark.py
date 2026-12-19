@@ -42,4 +42,7 @@ if __name__ == "__main__":
     )
     output = Path("src/benchmark.json")
     output.parent.mkdir(exist_ok=True)
-    output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    generated = json.dumps(result, indent=2) + "\n"
+    # Avoid invalidating active Vite sessions when verification changes nothing.
+    if not output.exists() or output.read_text(encoding="utf-8") != generated:
+        output.write_text(generated, encoding="utf-8")

@@ -1108,7 +1108,27 @@ select {
     gap: 5px;
   }
 }
+.legend .shortLegend {
+  display: none;
+}
 @media (max-width: 575px) {
+  .legend .shortLegend {
+    display: flex;
+    margin-left: auto;
+    font-size: 10px;
+  }
+  .toast {
+    top: 10px;
+    bottom: auto;
+    padding: 10px 14px;
+    font-size: 12px;
+  }
+  .roles button {
+    min-height: 38px;
+  }
+  .actions:has(> a) {
+    padding-bottom: 14px;
+  }
   .wrap {
     width: calc(100% - 24px);
   }

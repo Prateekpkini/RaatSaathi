@@ -69,7 +69,7 @@ export class Failure extends Error {
   }
 }
 const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api/sessions'
-export async function request(path: string, body?: object): Promise<Board> {
+export async function request(path: string, body?: object): Promise<Board & { httpStatus: number }> {
   try {
     const response = await fetch(base + path, {
       method: body ? 'POST' : 'GET',
@@ -86,7 +86,7 @@ export async function request(path: string, body?: object): Promise<Board> {
             : 'Server unavailable. Refresh to verify the latest state.',
         response.status,
       )
-    return json
+    return { ...json, httpStatus: response.status }
   } catch (e) {
     if (e instanceof Failure) throw e
     throw new Failure('Connection lost. Refresh to verify the latest state.')
@@ -107,10 +107,19 @@ export async function race() {
   const latest = await request('/' + b.id)
   const lines = results.map((r, i) => ({
     id: b.families[i].id,
-    status: r.status === 'fulfilled' ? 200 : r.reason.status,
-    reason: r.status === 'fulfilled' ? 'Approved · 3 places held' : r.reason.message,
+    status: r.status === 'fulfilled' ? r.value.httpStatus : r.reason.status,
+    reason:
+      r.status === 'fulfilled'
+        ? 'Approved · ' + r.value.sites.A.held + ' places held'
+        : r.reason.message,
   }))
-  return { lines, version: latest.version, free: latest.sites.A.free, initial: b.version }
+  const confirmed =
+    lines.filter((l) => l.status === 200).length === 1 &&
+    lines.some((l) => l.status === 409) &&
+    latest.sites.A.held === latest.sites.A.capacity &&
+    latest.sites.A.over === 0 &&
+    latest.version === b.version + 1
+  return { lines, confirmed, version: latest.version, free: latest.sites.A.free, initial: b.version }
 }
 
 export function useBoard() {

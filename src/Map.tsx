@@ -61,9 +61,9 @@ function Network({ b, plan, mode, focus, setFocus, open, animate }: Props) {
     return () => observer.disconnect()
   }, [])
   const { w, h } = size
-  const small = w < 540
-  const x1 = small ? 74 : Math.max(w * 0.2, 136)
-  const x2 = w - (small ? 117 : Math.max(w * 0.255, 203))
+  const small = w < 500
+  const x1 = small ? 74 : Math.max(w * 0.2, 120)
+  const x2 = w - (small ? 117 : Math.max(w * 0.255, 180))
   const distance = x2 - x1
   const step = h / b.families.length
   const sy = (id: string) => h * (id === 'A' ? 0.25 : 0.75)
@@ -328,6 +328,9 @@ export function MapPanel(props: Props) {
         )}
         {b.families.some((f) => f.status === 'arrived') && <span>Arrived</span>}
         <span className="schematic">Schematic · Simulated times</span>
+        {!b.families.some((f) => f.status === 'held' || f.status === 'arrived') && (
+          <span className="shortLegend">Simulated min</span>
+        )}
         <button onClick={() => setList(!list)}>
           {list ? <MapIcon size={16} /> : <List size={17} />}
           {list ? 'Map' : 'List'} view

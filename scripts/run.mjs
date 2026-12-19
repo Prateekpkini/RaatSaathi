@@ -60,9 +60,14 @@ switch (process.argv[2]) {
     while (!stopped) {
       try {
         const response = await fetch('http://127.0.0.1:8000/api/sessions', {
+          method: 'OPTIONS',
+          headers: {
+            Origin: process.env.ALLOWED_ORIGIN || 'http://127.0.0.1:5173',
+            'Access-Control-Request-Method': 'POST',
+          },
           signal: AbortSignal.timeout(1000),
         })
-        if (response.status === 405 && response.headers.has('x-request-id')) break
+        if (response.ok && response.headers.has('x-request-id')) break
       } catch {
         /* FastAPI is starting. */
       }
