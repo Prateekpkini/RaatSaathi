@@ -27,8 +27,22 @@ class Action(BaseModel):
     model_config = ConfigDict(extra="forbid")
     key: UUID
     version: int = Field(ge=1, strict=True)
-    kind: Literal["add", "edit", "send", "cancel", "accept", "decline", "arrive",
-                  "walk", "refresh", "stale", "advance", "reset", "limited", "resolve"]
+    kind: Literal[
+        "add",
+        "edit",
+        "send",
+        "cancel",
+        "accept",
+        "decline",
+        "arrive",
+        "walk",
+        "refresh",
+        "stale",
+        "advance",
+        "reset",
+        "limited",
+        "resolve",
+    ]
     family: str | None = Field(None, pattern=r"^F0[1-8]$")
     site: Literal["A", "B"] | None = None
     mode: Literal["joint", "nearest"] | None = None
@@ -53,17 +67,44 @@ def seed(now, fixture="default"):
         sites["A"]["capacity"] = 3
         sizes = [3, 3]
     for s in sites.values():
-        s.update(reported=now, occupied=0, walkins=0, open=True, suitable=True, overdue=False)
-    families = [dict(id=f"F{i:02}", size=n, zone=zone, access=fixture == "limited",
-                     consent=True, status="pending", declined=[])
-                for i, (n, zone) in enumerate(zip(sizes, ZONES), 1)]
+        s.update(
+            reported=now, occupied=0, walkins=0, open=True, suitable=True, overdue=False
+        )
+    families = [
+        dict(
+            id=f"F{i:02}",
+            size=n,
+            zone=zone,
+            access=fixture == "limited",
+            consent=True,
+            status="pending",
+            declined=[],
+        )
+        for i, (n, zone) in enumerate(zip(sizes, ZONES), 1)
+    ]
     if fixture == "claims":
         for f in families:
             f.update(site="A", status="offered")
-    state = dict(families=families, sites=sites, offset=0, version=1,
-                 events=[], keys={}, fixture=fixture, sent=None)
-    log(state, now, "Demo", "Opened isolated claims test" if fixture == "claims"
-        else "Step-free fixture loaded" if fixture == "limited" else "Three requests received")
+    state = dict(
+        families=families,
+        sites=sites,
+        offset=0,
+        version=1,
+        events=[],
+        keys={},
+        fixture=fixture,
+        sent=None,
+    )
+    log(
+        state,
+        now,
+        "Demo",
+        "Opened isolated claims test"
+        if fixture == "claims"
+        else "Step-free fixture loaded"
+        if fixture == "limited"
+        else "Three requests received",
+    )
     return state
 
 
@@ -106,8 +147,15 @@ def paused(sites):
 def view(state, now):
     sites = inventory(state, now)
     data = {k: v for k, v in state.items() if k not in ("keys", "sites")}
-    return dict(**data, now=now, sites=sites, zones=ZONES, paused=paused(sites),
-                plans=proposals(state, sites), freshFor=FRESH_SECONDS)
+    return dict(
+        **data,
+        now=now,
+        sites=sites,
+        zones=ZONES,
+        paused=paused(sites),
+        plans=proposals(state, sites),
+        freshFor=FRESH_SECONDS,
+    )
 
 
 def apply(state, action, clock):
@@ -160,20 +208,32 @@ def apply(state, action, clock):
             raise Problem("Only pending requests can be edited")
         withdraw(state, now)
         family.update(action.entry.model_dump())
-        log(state, now, "Coordinator", f"{family['id']} request " + ("added" if kind == "add" else "edited"))
+        log(
+            state,
+            now,
+            "Coordinator",
+            f"{family['id']} request " + ("added" if kind == "add" else "edited"),
+        )
     elif kind == "send":
         if not action.mode:
             raise Problem("Choose a plan", 422)
         if state["sent"] or paused(sites):
             raise Problem("Review active proposals or capacity conflicts first")
         assignments = proposals(state, sites)[action.mode]["assigned"]
-        offers = [f for f in families if f["status"] == "pending" and f["id"] in assignments]
+        offers = [
+            f for f in families if f["status"] == "pending" and f["id"] in assignments
+        ]
         if not offers:
             raise Problem("No eligible proposals to send")
         for f in offers:
             f.update(status="offered", site=assignments[f["id"]])
         state["sent"] = action.mode
-        log(state, now, "Coordinator", f"Sent {len(offers)} proposals · {action.mode} plan")
+        log(
+            state,
+            now,
+            "Coordinator",
+            f"Sent {len(offers)} proposals · {action.mode} plan",
+        )
     else:
         if not family or not site or family.get("site") != action.site:
             raise Problem("This request has changed. Review the latest plan.")
@@ -182,7 +242,9 @@ def apply(state, action, clock):
         if kind == "arrive":
             if status != "held":
                 raise Problem("Hold expired or code already used")
-            if not action.code or not secrets.compare_digest(action.code, family["code"]):
+            if not action.code or not secrets.compare_digest(
+                action.code, family["code"]
+            ):
                 raise Problem("Incorrect arrival code. Check the six digits.", 422)
             site["occupied"] += family["size"]
             family.update(status="arrived")
@@ -191,18 +253,32 @@ def apply(state, action, clock):
         elif kind == "cancel" and status in ("held", "offered"):
             release(family)
             withdraw(state, now)
-            log(state, now, "Coordinator", f"Cancelled {ident} · review pending requests")
+            log(
+                state,
+                now,
+                "Coordinator",
+                f"Cancelled {ident} · review pending requests",
+            )
         elif status != "offered":
             raise Problem("This proposal is no longer awaiting approval")
         elif kind == "accept":
             current = sites[action.site]
-            if paused(sites) or exclusion(family, action.site, current) or family["size"] > current["free"]:
+            if (
+                paused(sites)
+                or exclusion(family, action.site, current)
+                or family["size"] > current["free"]
+            ):
                 raise Problem("Capacity or eligibility changed. Review this shelter.")
             code = f"{secrets.randbelow(1000000):06}"
             while any(f.get("code") == code for f in families):
                 code = f"{secrets.randbelow(1000000):06}"
             family.update(status="held", code=code, expires=now + HOLD_SECONDS)
-            log(state, now, "Caretaker", f"Held {family['size']} places for {ident} · 10 min")
+            log(
+                state,
+                now,
+                "Caretaker",
+                f"Held {family['size']} places for {ident} · 10 min",
+            )
         elif kind == "decline":
             family["declined"].append(action.site)
             release(family)

@@ -1,4 +1,5 @@
 """Run all ordered synthetic cases and cross-check with independent partition sums."""
+
 from itertools import product
 from pathlib import Path
 import json
@@ -22,7 +23,9 @@ def measure():
                     result = allocate(sizes, caps, costs, mode)
                     assert len(result) == 3 and set(result) <= {0, 1, 2}
                     for j in range(2):
-                        assert sum(n for n, k in zip(sizes, result) if k == j) <= caps[j]
+                        assert (
+                            sum(n for n, k in zip(sizes, result) if k == j) <= caps[j]
+                        )
                     success = 2 not in result
                     if mode == "joint":
                         assert success == possible, (sizes, caps, preference)
@@ -34,7 +37,9 @@ def measure():
 if __name__ == "__main__":
     result = measure()
     print(result)
-    assert result == dict(cases=7776, feasible=2064, nearest=1736, largest=1944, joint=2064, gain=328)
+    assert result == dict(
+        cases=7776, feasible=2064, nearest=1736, largest=1944, joint=2064, gain=328
+    )
     output = Path("src/benchmark.json")
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

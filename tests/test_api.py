@@ -78,7 +78,15 @@ def test_expiry_at_exact_boundary_on_write(demo):
     clock[0] += 599
     assert c.get(url(b)).json()["sites"]["B"]["held"] == 3
     clock[0] += 1
-    act(c, b, "arrive", status=409, code=b["families"][0]["code"], family="F01", site="B")
+    act(
+        c,
+        b,
+        "arrive",
+        status=409,
+        code=b["families"][0]["code"],
+        family="F01",
+        site="B",
+    )
     expired = c.get(url(b)).json()
     assert expired["sites"]["B"]["free"] == 3
     assert "code" not in expired["families"][0]
@@ -100,7 +108,9 @@ def test_arrival_once_and_retry(demo):
     b = hold(c, b)
     code = b["families"][0]["code"]
     args = dict(family="F01", site="B")
-    act(c, b, "arrive", status=422, code=str((int(code)+1)%1000000).zfill(6), **args)
+    act(
+        c, b, "arrive", status=422, code=str((int(code) + 1) % 1000000).zfill(6), **args
+    )
     key = str(uuid4())
     first = act(c, b, "arrive", key=key, code=code, **args)
     retry = act(c, b, "arrive", key=key, code=code, **args)
@@ -149,8 +159,13 @@ def test_simultaneous(demo, duplicate):
     key = str(uuid4())
 
     def claim(i):
-        body = dict(kind="accept", key=key if duplicate else str(uuid4()), site="A",
-                    family="F01" if duplicate else f"F0{i}", version=1)
+        body = dict(
+            kind="accept",
+            key=key if duplicate else str(uuid4()),
+            site="A",
+            family="F01" if duplicate else f"F0{i}",
+            version=1,
+        )
         barrier.wait(timeout=5)
         return c.post(url(b) + "/actions", json=body).status_code
 
@@ -164,9 +179,24 @@ def test_simultaneous(demo, duplicate):
 def test_invalid_and_cors(demo):
     c, _, b = demo
     entry = dict(size=1, zone="Silver Lane", access=True, consent=True)
-    for bad in [{"size":0},{"size":9},{"size":True},{"zone":"unknown"},{"name":"input"},{"consent":"yes"}]:
+    for bad in [
+        {"size": 0},
+        {"size": 9},
+        {"size": True},
+        {"zone": "unknown"},
+        {"name": "input"},
+        {"consent": "yes"},
+    ]:
         act(c, b, "add", entry={**entry, **bad}, status=422)
     assert c.post(url(b) + "/actions", content="0" * 4097).status_code == 413
-    assert c.options(ROOT, headers={"Origin":"https://example.org",
-                                    "Access-Control-Request-Method":"POST"}).status_code == 400
+    assert (
+        c.options(
+            ROOT,
+            headers={
+                "Origin": "https://example.org",
+                "Access-Control-Request-Method": "POST",
+            },
+        ).status_code
+        == 400
+    )
     assert c.get(url(b)).json()["version"] == 1

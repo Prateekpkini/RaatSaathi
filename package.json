@@ -5,6 +5,8 @@
   "type": "module",
   "scripts": {
     "setup": "node scripts/run.mjs setup",
+    "dev:dynamo": "node scripts/run.mjs dynamo",
+    "aws:proof": "node scripts/run.mjs proof",
     "dev": "node scripts/run.mjs dev",
     "verify": "node scripts/run.mjs verify",
     "lint": "eslint src tests scripts && node scripts/run.mjs lint",
@@ -20,6 +22,7 @@
     "react-dom": "^19.1.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.36.0",
     "@playwright/test": "^1.56.0",
     "@types/node": "^22.18.6",

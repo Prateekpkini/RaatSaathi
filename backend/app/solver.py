@@ -1,4 +1,5 @@
 """Whole-family allocation on a single read-only snapshot."""
+
 from functools import lru_cache
 
 MAX_FAMILIES = 8
@@ -51,7 +52,12 @@ def allocate(sizes, limits, times, mode="joint"):
             after = list(free)
             after[j] -= sizes[i]
             people, groups, minutes, tail = best(i + 1, tuple(after))
-            candidate = (people - sizes[i], groups - 1, minutes + times[i][j], (j,) + tail)
+            candidate = (
+                people - sizes[i],
+                groups - 1,
+                minutes + times[i][j],
+                (j,) + tail,
+            )
             winner = min(winner, candidate)
         return winner
 
@@ -61,10 +67,19 @@ def allocate(sizes, limits, times, mode="joint"):
 def inventory(state, now):
     sites = {}
     for key, site in sorted(state["sites"].items()):
-        held = sum(f["size"] for f in state["families"] if f.get("site") == key and f["status"] == "held")
+        held = sum(
+            f["size"]
+            for f in state["families"]
+            if f.get("site") == key and f["status"] == "held"
+        )
         balance = site["capacity"] - site["occupied"] - held
-        sites[key] = dict(site, held=held, free=max(0, balance), over=max(0, -balance),
-                          stale=now >= site["reported"] + FRESH_SECONDS)
+        sites[key] = dict(
+            site,
+            held=held,
+            free=max(0, balance),
+            over=max(0, -balance),
+            stale=now >= site["reported"] + FRESH_SECONDS,
+        )
     return sites
 
 
@@ -91,14 +106,22 @@ def proposals(state, sites):
     # Outstanding offers constrain this preview only. Actual free counts
     # change on acceptance. Competing offers are confined to the race fixture.
     available = [
-        max(0, site["free"] - sum(
-            f["size"] for f in families if f["status"] == "offered" and f["site"] == key
-        ))
+        max(
+            0,
+            site["free"]
+            - sum(
+                f["size"]
+                for f in families
+                if f["status"] == "offered" and f["site"] == key
+            ),
+        )
         for key, site in sites.items()
     ]
     sizes = [f["size"] for f in waiting]
-    costs = [[None if exclusion(f, k, s) else ZONES[f["zone"]][k]
-              for k, s in sites.items()] for f in waiting]
+    costs = [
+        [None if exclusion(f, k, s) else ZONES[f["zone"]][k] for k, s in sites.items()]
+        for f in waiting
+    ]
 
     def plan(mode):
         choices = allocate(sizes, available, costs, mode)
@@ -109,18 +132,26 @@ def proposals(state, sites):
             if j == len(names):
                 why = [exclusion(f, k, s) for k, s in sites.items()]
                 reasons[f["id"]] = (
-                    " · ".join(dict.fromkeys(why)) if all(why)
-                    else "No room together at an eligible shelter" if
-                    not any(c is not None and available[i] >= f["size"] for i, c in enumerate(row))
+                    " · ".join(dict.fromkeys(why))
+                    if all(why)
+                    else "No room together at an eligible shelter"
+                    if not any(
+                        c is not None and available[i] >= f["size"]
+                        for i, c in enumerate(row)
+                    )
                     else "No room together in this plan"
                 )
             else:
                 assigned[f["id"]] = names[j]
                 remaining[names[j]] -= f["size"]
         matched = [f for f in families if f["id"] in assigned]
-        return dict(assigned=assigned, remaining=remaining, reasons=reasons,
-                    people=sum(f["size"] for f in matched),
-                    minutes=sum(ZONES[f["zone"]][assigned[f["id"]]] for f in matched))
+        return dict(
+            assigned=assigned,
+            remaining=remaining,
+            reasons=reasons,
+            people=sum(f["size"] for f in matched),
+            minutes=sum(ZONES[f["zone"]][assigned[f["id"]]] for f in matched),
+        )
 
     nearest, joint = plan("nearest"), plan("joint")
     words = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight"]
@@ -133,7 +164,9 @@ def proposals(state, sites):
             if before and after and before != after and len(others) >= 2:
                 n = sites[before]["free"]
                 count = words[n] if n < len(words) else str(n)
-                explanation = (f"Moving the family of {words[f['size']]} to {after} "
-                               f"leaves {count} places together at {before}.")
+                explanation = (
+                    f"Moving the family of {words[f['size']]} to {after} "
+                    f"leaves {count} places together at {before}."
+                )
                 break
     return dict(nearest=nearest, joint=joint, explanation=explanation)

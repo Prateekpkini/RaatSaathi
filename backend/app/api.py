@@ -15,15 +15,22 @@ from .store import repository
 
 def create_app(store, clock=time.time):
     app = FastAPI(title="RaatSaathi", docs_url=None, redoc_url=None, openapi_url=None)
-    app.add_middleware(CORSMiddleware,
-                       allow_origins=[os.getenv("ALLOWED_ORIGIN", "http://127.0.0.1:5173")],
-                       allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[os.getenv("ALLOWED_ORIGIN", "http://127.0.0.1:5173")],
+        allow_methods=["GET", "POST"],
+        allow_headers=["Content-Type"],
+    )
 
     @app.middleware("http")
     async def bounds(request: Request, call_next):
         if request.method == "POST":
             length = request.headers.get("content-length", "0")
-            if not length.isdecimal() or int(length) > 4096 or len(await request.body()) > 4096:
+            if (
+                not length.isdecimal()
+                or int(length) > 4096
+                or len(await request.body()) > 4096
+            ):
                 return JSONResponse({"detail": "Request too large"}, 413)
         context = request.scope.get("aws.context")
         rid = getattr(context, "aws_request_id", None) or str(uuid4())
@@ -35,11 +42,17 @@ def create_app(store, clock=time.time):
 
     @app.exception_handler(Problem)
     async def handle(request, error):
-        return JSONResponse({"detail": error.message, "requestId": request.state.rid}, error.status)
+        return JSONResponse(
+            {"detail": error.message, "requestId": request.state.rid}, error.status
+        )
 
     def respond(request, sid, state, now):
-        return dict(**view(state, now + state["offset"]), id=str(sid),
-                    runtime=store.label, requestId=request.state.rid)
+        return dict(
+            **view(state, now + state["offset"]),
+            id=str(sid),
+            runtime=store.label,
+            requestId=request.state.rid,
+        )
 
     def load(sid):
         for _ in range(5):
@@ -82,7 +95,9 @@ def create_app(store, clock=time.time):
                 raise Problem("This retry key belongs to a different action")
             return respond(request, sid, state, now)
         if state["version"] != action.version:
-            raise Problem("Another update took priority. Review the refreshed capacity.")
+            raise Problem(
+                "Another update took priority. Review the refreshed capacity."
+            )
         apply(state, action, now)
         state["keys"][key] = fingerprint
         state["keys"] = dict(list(state["keys"].items())[-64:])
@@ -91,7 +106,9 @@ def create_app(store, clock=time.time):
             current, now = load(sid)
             if current["keys"].get(key) == fingerprint:
                 return respond(request, sid, current, now)
-            raise Problem("Another update took priority. Review the refreshed capacity.")
+            raise Problem(
+                "Another update took priority. Review the refreshed capacity."
+            )
         return respond(request, sid, state, now)
 
     return app

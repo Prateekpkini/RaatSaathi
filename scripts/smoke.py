@@ -1,4 +1,5 @@
 """Local DynamoDB provisioning and a planner exercise via Mangum or HTTP."""
+
 import argparse
 import json
 import os
@@ -17,32 +18,52 @@ def provision():
     db = Dynamo(TABLE, ENDPOINT)
     try:
         db.client.create_table(
-            TableName=TABLE, BillingMode="PAY_PER_REQUEST",
+            TableName=TABLE,
+            BillingMode="PAY_PER_REQUEST",
             AttributeDefinitions=[{"AttributeName": "id", "AttributeType": "S"}],
             KeySchema=[{"AttributeName": "id", "KeyType": "HASH"}],
         )
     except db.client.exceptions.ResourceInUseException:
         pass
-    db.client.get_waiter("table_exists").wait(TableName=TABLE, WaiterConfig={"Delay": 1, "MaxAttempts": 10})
+    db.client.get_waiter("table_exists").wait(
+        TableName=TABLE, WaiterConfig={"Delay": 1, "MaxAttempts": 10}
+    )
     print(f"DynamoDB Local ready at {ENDPOINT} | {TABLE}")
     return db
 
 
 def direct(method, path, body=None):
     from backend.app.api import handler
+
     path, _, query = path.partition("?")
     event = {
-        "version": "2.0", "rawPath": path, "rawQueryString": query,
+        "version": "2.0",
+        "rawPath": path,
+        "rawQueryString": query,
         "headers": {"content-type": "application/json", "host": "localhost"},
-        "requestContext": {"http": {"method": method, "path": path, "sourceIp": "127.0.0.1"}},
-        "isBase64Encoded": False, "body": json.dumps(body or {}),
+        "requestContext": {
+            "http": {"method": method, "path": path, "sourceIp": "127.0.0.1"}
+        },
+        "isBase64Encoded": False,
+        "body": json.dumps(body or {}),
     }
     if path.endswith("/plan") and args.sam:
         print("Generating planner event with AWS SAM CLI")
         raw = subprocess.check_output(
-            [args.sam, "local", "generate-event", "apigateway", "http-api-proxy",
-             "--method", "POST", "--path", path.lstrip("/"), "--body", "{}"],
-            env={**os.environ, "SAM_CLI_TELEMETRY": "0"}
+            [
+                args.sam,
+                "local",
+                "generate-event",
+                "apigateway",
+                "http-api-proxy",
+                "--method",
+                "POST",
+                "--path",
+                path.lstrip("/"),
+                "--body",
+                "{}",
+            ],
+            env={**os.environ, "SAM_CLI_TELEMETRY": "0"},
         )
         event = json.loads(raw)
         assert event["rawPath"] == path
@@ -74,7 +95,13 @@ def compete(call):
     route = "/api/sessions/" + fixture["id"]
 
     def accept(family):
-        body = dict(kind="accept", key=str(uuid4()), version=fixture["version"], family=family, site="A")
+        body = dict(
+            kind="accept",
+            key=str(uuid4()),
+            version=fixture["version"],
+            family=family,
+            site="A",
+        )
         return call("POST", route + "/actions", body)[0]
 
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -87,14 +114,20 @@ def compete(call):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--sam", metavar="SAM_EXECUTABLE", help="Generate the planner event via SAM CLI")
+    parser.add_argument(
+        "--sam", metavar="SAM_EXECUTABLE", help="Generate the planner event via SAM CLI"
+    )
     parser.add_argument("--url", help="SAM local or deployed API root")
     parser.add_argument("--init", action="store_true", help="Create local table only")
     args = parser.parse_args()
     if args.url:
+
         def http(method, path, body=None):
-            response = httpx.request(method, args.url.rstrip("/") + path, json=body, timeout=60)
+            response = httpx.request(
+                method, args.url.rstrip("/") + path, json=body, timeout=60
+            )
             return response.status_code, response.json()
+
         exercise(http)
         compete(http)
     else:
@@ -105,11 +138,17 @@ if __name__ == "__main__":
             sid = exercise(direct)
             record = db.read(sid)
             assert record["version"] == 2 and record["sent"] == "joint"
-            print("DynamoDB Local consistent read | revision", record["version"], "· retry deduplicated")
+            print(
+                "DynamoDB Local consistent read | revision",
+                record["version"],
+                "| retry deduplicated",
+            )
+
             # Mangum needs an event loop in each worker thread.
             def worker(method, path, body=None):
                 import asyncio
                 from threading import current_thread, main_thread
+
                 if current_thread() == main_thread():
                     return direct(method, path, body)
                 loop = asyncio.new_event_loop()
@@ -118,4 +157,5 @@ if __name__ == "__main__":
                     return direct(method, path, body)
                 finally:
                     loop.close()
+
             compete(worker)

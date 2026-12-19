@@ -4,5 +4,5 @@ import globals from 'globals'
 export default [
   js.configs.recommended,
   ...tseslint.configs.recommended,
-  { languageOptions: { globals: {...globals.node, ...globals.browser} } },
+  { languageOptions: { globals: { ...globals.node, ...globals.browser } } },
 ]

@@ -11,37 +11,90 @@ function run(cmd, ...args) {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 const python = (...args) => run(py, '-m', ...args)
-const task = name => run(process.execPath, npm, 'run', name)
+const task = (name) => run(process.execPath, npm, 'run', name)
 mkdirSync('.local', { recursive: true })
-switch(process.argv[2]) {
+switch (process.argv[2]) {
   case 'setup':
     if (!existsSync(py)) run(process.env.PYTHON || (win ? 'python' : 'python3'), '-m', 'venv', '.venv')
     python('pip', 'install', '-r', 'requirements-dev.txt')
     run(process.execPath, npm, 'ci', '--no-fund', '--no-audit')
     python('benchmark')
     break
-  case 'dev': {
-    console.log('RaatSaathi → http://127.0.0.1:5173')
-    const api = spawn(py, ['-m','uvicorn','backend.app.api:app','--host','127.0.0.1','--port','8000'], {stdio:'inherit'})
-    const ui = spawn(process.execPath,[resolve('node_modules/vite/bin/vite.js')],{stdio:'inherit'})
-    function stop(code) {
-      for (const proc of [api,ui]) if (proc.exitCode === null) proc.kill()
-      process.exitCode = code || 0
-    }
-    api.on('exit',stop)
-    ui.on('exit',stop)
-    process.on('SIGINT',()=>stop(0))
-    process.on('SIGTERM',()=>stop(0))
+  case 'proof': {
+    const sam = win ? '.local/sam/Scripts/sam.exe' : '.local/sam/bin/sam'
+    python('scripts.smoke', '--sam', existsSync(sam) ? sam : 'sam')
     break
   }
-  case 'lint': python('ruff','check','backend','benchmark.py','tests','scripts'); break
-  case 'benchmark': python('benchmark'); break
-  case 'smoke': python('scripts.smoke', ...process.argv.slice(3)); break
+  case 'dynamo':
+  case 'dev': {
+    if (process.argv[2] === 'dynamo') {
+      python('scripts.smoke', '--init')
+      process.env.TABLE_NAME = 'RaatSaathiLocal'
+      process.env.DYNAMO_ENDPOINT = 'http://127.0.0.1:8100'
+    } else {
+      delete process.env.TABLE_NAME
+      delete process.env.DYNAMO_ENDPOINT
+    }
+
+    const api = spawn(
+      py,
+      ['-m', 'uvicorn', 'backend.app.api:app', '--host', '127.0.0.1', '--port', '8000'],
+      { stdio: 'inherit' },
+    )
+    let ui
+    let stopped = false
+    function stop(code) {
+      if (stopped) return
+      stopped = true
+      for (const proc of [api, ui]) if (proc && proc.exitCode === null) proc.kill()
+      process.exitCode = code || 0
+    }
+    api.on('exit', stop)
+    api.on('error', () => {
+      console.error('Run npm run setup first')
+      stop(1)
+    })
+    process.on('SIGINT', () => stop(0))
+    process.on('SIGTERM', () => stop(0))
+    const deadline = Date.now() + 30000
+    while (!stopped) {
+      try {
+        const response = await fetch('http://127.0.0.1:8000/api/sessions', {
+          signal: AbortSignal.timeout(1000),
+        })
+        if (response.status === 405 && response.headers.has('x-request-id')) break
+      } catch {
+        /* FastAPI is starting. */
+      }
+      if (Date.now() > deadline) {
+        console.error('API startup timed out')
+        stop(1)
+        break
+      }
+      await new Promise((done) => setTimeout(done, 200))
+    }
+    if (!stopped) {
+      console.log('RaatSaathi → http://127.0.0.1:5173')
+      ui = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js')], { stdio: 'inherit' })
+      ui.on('exit', stop)
+    }
+    break
+  }
+  case 'lint':
+    python('ruff', 'check', 'backend', 'benchmark.py', 'tests', 'scripts')
+    break
+  case 'benchmark':
+    python('benchmark')
+    break
+  case 'smoke':
+    python('scripts.smoke', ...process.argv.slice(3))
+    break
   case 'verify':
     task('lint')
-    python('pytest','-q','tests')
+    python('pytest', '-q', 'tests')
     python('benchmark')
     task('build')
     break
-  default: throw Error('Unknown command')
+  default:
+    throw Error('Unknown command')
 }

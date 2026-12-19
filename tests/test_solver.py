@@ -11,7 +11,10 @@ def test_opening():
     assert plans["nearest"]["remaining"] == {"A": 1, "B": 1}
     assert plans["joint"]["assigned"] == {"F01": "B", "F02": "A", "F03": "A"}
     assert plans["joint"]["minutes"] == 15
-    assert plans["explanation"] == "Moving the family of three to B leaves four places together at A."
+    assert (
+        plans["explanation"]
+        == "Moving the family of three to B leaves four places together at A."
+    )
 
 
 def test_objectives_ties_and_empty():
@@ -36,10 +39,19 @@ def test_independent_complete_ranking():
             matched = [i for i, j in enumerate(ids) if j < 3]
             if any(costs[i][ids[i]] is None for i in matched):
                 continue
-            if any(sum(n for n, k in zip(sizes, ids) if j == k) > limits[j] for j in range(3)):
+            if any(
+                sum(n for n, k in zip(sizes, ids) if j == k) > limits[j]
+                for j in range(3)
+            ):
                 continue
-            valid.append((-sum(sizes[i] for i in matched), -len(matched),
-                          sum(costs[i][ids[i]] for i in matched), ids))
+            valid.append(
+                (
+                    -sum(sizes[i] for i in matched),
+                    -len(matched),
+                    sum(costs[i][ids[i]] for i in matched),
+                    ids,
+                )
+            )
         assert allocate(sizes, limits, costs) == min(valid)[-1]
 
 
