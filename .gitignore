@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.venv/
+.aws-sam/
+.local/
+__pycache__/
+*.sqlite*
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.env
+.env.local
+test-results/
+playwright-report/
+*.log
+samconfig.toml

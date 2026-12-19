@@ -1,0 +1,10 @@
+services:
+  dynamo:
+    image: amazon/dynamodb-local:3.3.1
+    command: "-jar DynamoDBLocal.jar -sharedDb -inMemory -disableTelemetry"
+    ports:
+      - "127.0.0.1:8100:8000"
+    networks: [dispatch]
+networks:
+  dispatch:
+    name: raat-local

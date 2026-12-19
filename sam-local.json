@@ -1,0 +1,7 @@
+{
+  "Dispatch": {
+    "TABLE_NAME": "RaatSaathiLocal",
+    "DYNAMO_ENDPOINT": "http://dynamo:8000",
+    "ALLOWED_ORIGIN": "http://127.0.0.1:5173"
+  }
+}
