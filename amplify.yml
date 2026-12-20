@@ -7,8 +7,7 @@ frontend:
         - npm ci
     build:
       commands:
-        - test -n "$VITE_API_URL"
-        - npm run build
+        - npm run build:hosting
   artifacts:
     baseDirectory: dist
     files:

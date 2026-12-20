@@ -6,6 +6,18 @@ RaatSaathi is an interactive Delhi winter-night dispatch simulation for coordina
 
 ![Opening board with two proposed routes and one waiting family](docs/opening-1366.png)
 
+## Delhi map and Beat the fog
+
+Switch between **Overview**, **Delhi map** and **List** without changing the plan. The map shows all 15 source-linked family shelter records and uses NS 113 and NS 117 for the two default demo slots. Pick a family to see the route, distance, ETA in IST, turn instructions and the simulated van replay. Directory capacity and simulated vacancies are shown separately. Official contacts are collapsed read-only text loaded on demand. Proposals and holds stay inside the demo and never contact a shelter.
+
+Use **Recalculate with road times** for the optional road-based allocation. The original 5-to-7 puzzle and benchmark keep fixture times. For a pending family choose **Move pickup** and confirm a synthetic public point on the map. With an active hold, **Fog delay +8 min** changes only the arrival estimate. The hold expiry and destination stay the same.
+
+The default road data is a snapshot of six verified OSRM drives. A single local development process can also request new routes from the FOSSGIS demo service at no more than one request per second. Set `RAATSAATHI_DEMO_ROUTING=0` for saved-only use. Production uses saved routes unless the stack has a dedicated HTTPS OSRM endpoint. Unavailable routes and street tiles leave the overview and allocation usable. See the [updated recording sequence](DELHI_DEMO.md) and [AWS release instructions](AWS.md).
+
+Directory provenance comes from [DUSIB’s family shelter directory](https://delhishelterboard.in/occupancy-report/index-ag2.php) and [official shelter map](https://delhishelterboard.in/night-shelter/map/). Road data is © OpenStreetMap contributors under [ODbL](https://www.openstreetmap.org/copyright). The six saved journeys came from the [FOSSGIS OSRM service](https://routing.openstreetmap.de/about.html) on the date recorded with each route. Leaflet renders the [standard OpenStreetMap tiles](https://operations.osmfoundation.org/policies/tiles/) without prefetching a city-wide map.
+
+[Delhi laptop view](docs/delhi-map-1366.png) · [Delhi mobile view](docs/delhi-map-390.png)
+
 ## Run locally
 
 Use Node.js 22 with npm and Python 3.12 with pip and venv. Run from the repository root in PowerShell or a Unix shell.
@@ -62,6 +74,9 @@ React, TypeScript, custom SVG and CSS drive the client. FastAPI validates reques
 | `GET /api/sessions/{id}` | Refresh state, including due expiry and stale reports. |
 | `POST /api/sessions/{id}/plan` | Recompute nearest and joint previews at one revision. |
 | `POST /api/sessions/{id}/actions` | Validate and conditionally commit a mutation. |
+| `GET /api/delhi/directory` | Return the 15 validated directory records without contact fields. |
+| `GET /api/delhi/directory/{code}/reference` | Read-only official agency and control-room reference. |
+| `GET /api/sessions/{id}/routes/{family}/{code}` | Get verified driving geometry from the current simulated pickup to a configured directory site. |
 
 Every action includes `kind`, a fresh UUID `key` per logical operation, and the integer `version` just reviewed. Retries reuse the exact body. The API rejects stale conflicting mutations with 409, invalid inputs with 422 and bodies over 4 KiB with 413. A missing scenario returns 404.
 
@@ -72,6 +87,8 @@ Every action includes `kind`, a fresh UUID `key` per logical operation, and the 
 | `accept`, `decline`, `cancel`, `arrive` | `family` and `site`. Arrival also needs `code` as a six-digit string. |
 | `walk`, `refresh`, `stale`, `resolve` | `site` equal to A or B |
 | `reset`, `limited`, `advance` | Reset, replace with the step-free fixture or advance by 601 seconds |
+| `pickup`, `destination` | Change a pending family’s synthetic `point` in longitude, latitude order or map a demo `site` to a directory `shelter` code. |
+| `road-times`, `fixture-times` | Calculate a geographic travel matrix or restore the original allocation timings. |
 
 ## AWS track
 

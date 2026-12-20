@@ -1,5 +1,7 @@
 # Record in 2 minutes 40 seconds
 
+For the Delhi map and Beat the fog release, use the [updated recording sequence](DELHI_DEMO.md). This original walkthrough remains available for the fictional overview fixture.
+
 Record a browser window at 1440×900 or 1366×768 and a clean, enlarged terminal. Use the locally verified AWS path in [AWS.md](AWS.md). Start DynamoDB Local, then `npm run dev:dynamo`. Run `npm run aws:proof` in another terminal. Keep the result ready in case of a slow cold start. Use a fresh http://127.0.0.1:5173 tab. Hide bookmarks, the private fragment, account details, notifications and terminal history. Choose **Demo tools → Reset scenario** immediately before recording.
 
 | Time | Screen action | Narration |

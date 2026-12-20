@@ -6,6 +6,11 @@ Parameters:
     Type: String
     AllowedPattern: '^https?://[A-Za-z0-9.-]+(:[0-9]+)?$'
     Default: http://127.0.0.1:5173
+  RouteService:
+    Type: String
+    Description: Optional dedicated HTTPS OSRM base URL. Empty uses verified saved demo routes.
+    AllowedPattern: '^$|^https://[A-Za-z0-9.-]+(/[A-Za-z0-9/_-]*)?$'
+    Default: ''
 Resources:
   Scenarios:
     Type: AWS::DynamoDB::Table
@@ -45,6 +50,7 @@ Resources:
           TABLE_NAME: !Ref Scenarios
           DYNAMO_ENDPOINT: ''
           ALLOWED_ORIGIN: !Ref AllowedOrigin
+          ROUTE_SERVICE: !Ref RouteService
       Policies:
         - Statement:
             - Effect: Allow
@@ -52,6 +58,17 @@ Resources:
                 - dynamodb:GetItem
                 - dynamodb:PutItem
               Resource: !GetAtt Scenarios.Arn
+            - Effect: Deny
+              Action:
+                - sns:*
+                - ses:*
+                - sms-voice:*
+                - mobiletargeting:*
+                - connect:*
+                - sqs:SendMessage
+                - events:PutEvents
+                - scheduler:CreateSchedule
+              Resource: '*'
       Events:
         Routes:
           Type: HttpApi

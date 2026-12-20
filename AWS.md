@@ -81,13 +81,15 @@ On Unix substitute `.venv/bin/python` and `export VITE_API_URL=http://127.0.0.1:
 
 ## Cloud deployment after explicit authorization
 
-The commands below create a public demo and can incur costs. Use a clean PowerShell session with an authorized AWS profile, SAM on PATH, AWS CLI v2 and Python 3.12. Confirm the intended account privately. Use a new app and stack and record their IDs for teardown. The manual Amplify deployment obtains its host first so the API can allow just that origin.
+The commands below create a public demo and can incur costs. Use a clean PowerShell session with an authorized AWS profile, SAM on PATH, AWS CLI v2 and Python 3.12. Confirm the intended account privately. List hosting apps and stacks before creating anything. Reuse the verified RaatSaathi app and stack if they exist. Record their IDs and latest working release before updating.
 
 ```powershell
 $env:AWS_DEFAULT_REGION = "ap-south-1"
 $region = $env:AWS_DEFAULT_REGION
 $stack = "raatsaathi-demo"
 aws sts get-caller-identity
+aws amplify list-apps --query "apps[].{Name:name,AppId:appId,Repository:repository}"
+aws cloudformation list-stacks --stack-status-filter CREATE_COMPLETE UPDATE_COMPLETE --query "StackSummaries[].StackName"
 npm run verify
 sam validate --lint
 sam build
@@ -98,7 +100,9 @@ aws amplify create-branch --app-id $appId --branch-name main --no-enable-auto-bu
 sam deploy --stack-name $stack --region $region --capabilities CAPABILITY_IAM --resolve-s3 --parameter-overrides "AllowedOrigin=$origin" --confirm-changeset
 $api = aws cloudformation describe-stacks --stack-name $stack --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue | [0]" --output text
 $env:VITE_API_URL = $api
-npm run build
+$env:RAATSAATHI_REVISION = (git rev-parse HEAD)
+npm run build:hosting
+aws amplify update-app --app-id $appId --custom-headers file://.local/amplify-headers.yml --query "app.appId"
 Compress-Archive -Path dist/* -DestinationPath .local/site.zip -Force
 $job = aws amplify create-deployment --app-id $appId --branch-name main --output json | ConvertFrom-Json
 Invoke-WebRequest -Uri $job.zipUploadUrl -Method Put -InFile .local/site.zip -ContentType application/zip | Out-Null
@@ -114,7 +118,13 @@ Invoke-WebRequest -Method Options -Uri "$api/api/sessions" -Headers @{Origin=$or
 Start-Process $origin
 ```
 
-The preflight must allow the Amplify origin. Check **AWS deployed**, the planner and a caretaker handoff. Avoid recording account information or presigned URLs. Amplify also accepts the repository build spec `amplify.yml` with `VITE_API_URL` set to the API output when using authorized Git hosting. The build uses the checked-in generated benchmark. Rerun verification before publishing changes. [Amplify create-deployment](https://docs.aws.amazon.com/cli/latest/reference/amplify/create-deployment.html) and [start-deployment](https://docs.aws.amazon.com/cli/latest/reference/amplify/start-deployment.html)
+The preflight must allow the Amplify origin. Check `/release.json` against the Git SHA. Exercise **AWS deployed**, the planner, all three Delhi routes, Beat the fog and a caretaker handoff. Check that the response CSP contains the exact API origin and the OSM tile origin. Avoid recording account information or presigned URLs.
+
+For an existing GitHub-connected app, inspect `aws amplify list-branches --app-id $appId` and auto-branch settings, set `VITE_API_URL` to the stack output, apply the generated headers and build exactly one verified branch revision. The repository `amplify.yml` uses Node 22, the lockfile and the checked-in benchmark. Client navigation uses the root document, query and fragment. No catch-all rewrite is needed, so a missing JavaScript, GeoJSON or API path cannot resolve to the index as a successful request. [Amplify create-deployment](https://docs.aws.amazon.com/cli/latest/reference/amplify/create-deployment.html) · [Amplify update-app](https://docs.aws.amazon.com/cli/latest/reference/amplify/update-app.html)
+
+The Lambda uses the six saved routes by default. Configure the optional SAM `RouteService` parameter with an authorized dedicated HTTPS OSRM server for edited pickups and alternate shelters. The public FOSSGIS demo host is refused in Lambda. An unavailable uncached journey produces a visible failure while the overview and reservations remain functional.
+
+For a rollback, redeploy the previous successful hosting artifact or rebuild its recorded Git SHA. Restore its API origin and CSP if they changed. Use a reviewed SAM change set from that release to roll back Lambda code while retaining the DynamoDB table. Recheck the 5-to-7 plan and conditional claim before recording.
 
 ### Teardown
 

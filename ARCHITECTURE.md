@@ -1,5 +1,11 @@
 # Architecture and correctness
 
+## Delhi geography and simulation boundary
+
+The versioned scenario stores only the selected directory codes, synthetic pickups and an optional driving travel matrix. Directory contact fields have a separate read-only API. Route requests resolve a session, consenting family and configured slot to two coordinates. The OSRM adapter sends only these coordinates and the driving options to one server-configured HTTPS origin. It rejects redirects, caps response size, bounds the coordinate domain, deduplicates requests in a bounded cache and uses exact saved routes when available. The public FOSSGIS service is limited to the local single-process demo. An explicit geographic recalculation obtains provider times, then commits against the reviewed revision. The original allocation objective and committed holds stay in place.
+
+Simulation proposals use a synchronous in-process event sink. There are no recipient fields, transport credentials, background delivery jobs or contact actions. The SAM execution role explicitly denies messaging and scheduling capabilities. The browser policy allows connections to the exact API host and permitted map images. Beat the fog compares a route estimate with the server-issued expiry locally. It never calls a mutation.
+
 ## One decision path
 
 ```mermaid

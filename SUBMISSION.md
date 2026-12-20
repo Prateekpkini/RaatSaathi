@@ -1,5 +1,7 @@
 # RaatSaathi · Keeping families together on a cold night
 
+**Delhi upgrade.** The same simulated plan can be replayed on a Leaflet map with 15 public DUSIB shelter records and OSRM driving estimates for synthetic pickups. Beat the fog compares a server-issued hold expiry with an eight-minute hypothetical delay. Reservations stay in the demo, and official contacts are read-only reference data. [Delhi demo sequence](DELHI_DEMO.md)
+
 **Problem.** A family of two cannot use two places at different shelters. On a winter night a coordinator may have enough total places and still be unable to match everyone by sending each family to the closest available site. Delhi's published winter plan describes seasonal increases in shelter capacity and cold-wave arrangements. We use fictional shelters and invented travel times to explore one allocation problem in that setting. [DUSIB Winter Action Plan 2026–27, page 3](https://delhishelterboard.in/main/wp-content/uploads/2026/11/D-636-Winter-Action-Plan-2026-27.pdf)
 
 **Solution.** RaatSaathi opens with seven people and seven places. Nearest-first planning leaves a pair waiting. One click reroutes the group of three and allows two intact pairs to share the larger site. Coordinators can compare routes, review consent and step-free access, and send proposals. Caretakers report changes, approve time-limited holds and check arrivals in with a single-use code. Conflicting reports trigger human review.

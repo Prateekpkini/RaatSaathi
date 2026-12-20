@@ -82,9 +82,28 @@ def exercise(call):
         assert proposal["people"] == expected
         print(rule, proposal["people"], proposal["assigned"])
     print("Runtime:", result["runtime"], "| request:", result["requestId"])
+    status, directory = call("GET", "/api/delhi/directory")
+    assert status == 200 and len(directory) == 15
+    assert all(
+        "agencyEmail" not in entry and "agencyPhone" not in entry for entry in directory
+    )
+    status, drive = call("GET", route + "/routes/F01/117")
+    assert (
+        status == 200 and drive["saved"] and drive["geometry"]["type"] == "LineString"
+    )
+    print(
+        "Directory:",
+        len(directory),
+        "| F01 to NS 117:",
+        drive["meters"],
+        "m |",
+        drive["seconds"],
+        "s",
+    )
     send = dict(kind="send", key=str(uuid4()), mode="joint", version=board["version"])
     status, updated = call("POST", route + "/actions", send)
     assert status == 200 and updated["sent"] == "joint", updated
+    assert "No message sent" in updated["events"][0]["message"]
     assert call("POST", route + "/actions", send)[1]["version"] == updated["version"]
     return board["id"]
 
