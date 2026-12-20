@@ -20,6 +20,7 @@ import {
   Layers,
   LoaderCircle,
   MoonStar,
+  MapPin,
   Network,
   Pencil,
   Plus,
@@ -44,8 +45,10 @@ import {
   timeLabel,
   total,
   useBoard,
+  journey,
 } from './model'
-import { MapPanel } from './Map'
+import { MapPanel, type BoardView } from './Map'
+import { DelhiMap } from './DelhiMap'
 import stats from './benchmark.json'
 
 const titles: Record<string, string> = {
@@ -167,7 +170,9 @@ function FamilyForm({
         Pickup zone
         <select value={zone} onChange={(e) => setZone(e.target.value)}>
           {Object.keys(b.zones).map((z) => (
-            <option key={z}>{z}</option>
+            <option key={z} value={z}>
+              {z} · {b.geography?.zones[z]?.split(' · ')[0] || 'Demo zone'}
+            </option>
           ))}
         </select>
       </label>
@@ -260,6 +265,9 @@ export default function App() {
   const [site, setSite] = useState('A')
   const [selection, setSelection] = useState({ kind: '', id: '', version: 0 })
   const [focus, setFocus] = useState('')
+  const [view, setView] = useState<BoardView>('overview')
+  const [selectedRoute, setSelectedRoute] = useState('')
+  const [editPickup, setEditPickup] = useState('')
   const [choice, setChoice] = useState<Mode>('nearest')
   const [animation, setAnimation] = useState<number | null>(null)
   const [note, setNote] = useState('')
@@ -300,6 +308,9 @@ export default function App() {
     if (b?.sent) setChoice(b.sent)
     if (b && b.events.length === 1 && b.version > 1) {
       setChoice('nearest')
+      setView('overview')
+      setSelectedRoute('')
+      setEditPickup('')
     }
   }, [b?.version, b?.sent])
   const retry = (
@@ -344,6 +355,7 @@ export default function App() {
       }
       setNote(result.events[0].message)
     }
+    return result
   }
   const compare = async () => {
     if (busy) return
@@ -383,7 +395,7 @@ export default function App() {
     return (
       <span className={mode === 'joint' ? 'mint' : 'amber'}>
         <ArrowRight size={16} />
-        {k} · {b.zones[family.zone][k]} min
+        {k} · {view === 'delhi' ? 'Proposed' : journey(b, family, k)}
       </span>
     )
   }
@@ -430,7 +442,7 @@ export default function App() {
     </div>
   )
   const queue = (
-    <aside className="queue panel">
+    <aside id="dispatch-queue" className="queue panel" tabIndex={-1}>
       <div className="queueTitle">
         <h2>
           Family queue <span>{b.families.length}</span>
@@ -448,12 +460,22 @@ export default function App() {
         {b.families.map((f, i) => (
           <button
             key={f.id}
-            className={'family ' + (focus === f.id || focus === plan.assigned[f.id] ? 'highlight' : '')}
+            className={
+              'family ' +
+              (focus === f.id ||
+              focus === plan.assigned[f.id] ||
+              (view === 'delhi' && selectedRoute === f.id)
+                ? 'highlight'
+                : '')
+            }
             onMouseEnter={() => setFocus(f.id)}
             onMouseLeave={() => setFocus('')}
             onFocus={() => setFocus(f.id)}
             onBlur={() => setFocus('')}
-            onClick={() => detail(f.id)}
+            onClick={() => {
+              if (view === 'delhi') setSelectedRoute(f.id)
+              detail(f.id)
+            }}
           >
             <span className={'token tone' + (i % 3)}>
               <UsersRound size={21} />
@@ -543,7 +565,7 @@ export default function App() {
     </aside>
   )
   const carePanel = (
-    <aside className="queue panel care">
+    <aside id="dispatch-queue" className="queue panel care" tabIndex={-1}>
       <h2>Caretaker desk</h2>
       <div className="tabs">
         {Object.entries(b.sites).map(([k, s]) => (
@@ -577,6 +599,19 @@ export default function App() {
                 {status(f)}
               </div>
               {f.status === 'held' && <small>Demo arrival code · {f.code}</small>}
+              {f.consent && (
+                <button
+                  className="add"
+                  onClick={() => {
+                    setView('delhi')
+                    setSelectedRoute(f.id)
+                    setEditPickup('')
+                  }}
+                >
+                  <MapPin />
+                  View route
+                </button>
+              )}
               {roleControls(f)}
             </div>
           ))
@@ -602,7 +637,9 @@ export default function App() {
             <img alt="" src="/roof.svg" />
             RaatSaathi
           </div>
-          <span className="simulation">Simulation · Fictional shelters</span>
+          <span className="simulation">
+            {view === 'delhi' ? 'Simulation · Delhi directory' : 'Simulation · Fictional shelters'}
+          </span>
           <button className="runtime" onClick={() => open('details')}>
             <i />
             {b.runtime}
@@ -651,6 +688,30 @@ export default function App() {
             setFocus={setFocus}
             open={detail}
             animate={animation !== null}
+            view={view}
+            setView={(next) => {
+              setView(next)
+              if (next === 'delhi' && !selectedRoute) setSelectedRoute(b.families[0]?.id || '')
+            }}
+            delhi={
+              view === 'delhi' &&
+              b.geography && (
+                <DelhiMap
+                  b={b}
+                  plan={plan}
+                  now={now}
+                  busy={busy}
+                  caretaker={caretaker}
+                  selected={selectedRoute}
+                  focused={focus}
+                  onSelect={setSelectedRoute}
+                  onFocus={setFocus}
+                  change={change}
+                  editFamily={editPickup}
+                  edit={setEditPickup}
+                />
+              )
+            }
           />
           {caretaker ? carePanel : queue}
         </div>
@@ -810,8 +871,7 @@ export default function App() {
                       {x.status === 'pending' ? (
                         plan.assigned[x.id] ? (
                           <span>
-                            {b.sites[plan.assigned[x.id]].name} · {b.zones[x.zone][plan.assigned[x.id]]}{' '}
-                            min
+                            {b.sites[plan.assigned[x.id]].name} · {journey(b, x, plan.assigned[x.id])}
                           </span>
                         ) : (
                           <span className="coral">{plan.reasons[x.id]}</span>
@@ -823,15 +883,16 @@ export default function App() {
                   ))}
                   {!allMatched && (
                     <p className="notice">
-                      Keep waiting families on the queue for human review. Confirm consent and contact
-                      other operators for alternatives.
+                      Keep waiting families on the queue for human review. Review consent and simulated
+                      alternatives here.
                     </p>
                   )}
                   {offers.length > 0 && (
                     <>
                       <p>
                         Send {offers.length} new {offers.length === 1 ? 'proposal' : 'proposals'} for
-                        caretaker approval. Places are held only after acceptance.
+                        caretaker approval inside the demo. Places are held only after acceptance.
+                        Simulation only · No message sent.
                       </p>
                       <button
                         className="primary"
@@ -862,11 +923,11 @@ export default function App() {
                     {f.access ? 'Step-free access required' : 'Standard access'} ·{' '}
                     {f.consent ? 'Consent given' : 'Consent pending'}
                   </p>
-                  {Object.entries(b.zones[f.zone]).map(([k, n]) => (
+                  {Object.keys(b.sites).map((k) => (
                     <div key={k} className="row">
                       {k} · {b.sites[k].name}
                       <span>
-                        {n} min {f.declined.includes(k) && ' · Declined'}
+                        {journey(b, f, k)} {f.declined.includes(k) && ' · Declined'}
                       </span>
                     </div>
                   ))}
@@ -882,6 +943,34 @@ export default function App() {
                     <p className="notice good">
                       Arrival code · {f.code} · Expires in {remaining(f.expires! - now)}
                     </p>
+                  )}
+                  {f.consent && (
+                    <button
+                      className="outline"
+                      onClick={() => {
+                        close()
+                        setSelectedRoute(f.id)
+                        setEditPickup('')
+                        setView('delhi')
+                      }}
+                    >
+                      <MapPin />
+                      View route
+                    </button>
+                  )}
+                  {!caretaker && f.status === 'pending' && (
+                    <button
+                      className="outline"
+                      onClick={() => {
+                        close()
+                        setSelectedRoute(f.id)
+                        setEditPickup(f.id)
+                        setView('delhi')
+                      }}
+                    >
+                      <MapPin />
+                      Move simulated pickup
+                    </button>
                   )}
                   {!caretaker && f.status === 'pending' && (
                     <button className="outline" onClick={() => open('edit', id)}>

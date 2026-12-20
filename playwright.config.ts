@@ -20,7 +20,14 @@ export default defineConfig({
   },
   webServer: {
     command: dynamo ? 'npm run dev:dynamo' : 'npm run dev',
-    env: { RAATSAATHI_UI_PORT: uiPort, RAATSAATHI_API_PORT: apiPort, ALLOWED_ORIGIN: url, VITE_API_URL: '' },
+    env: {
+      RAATSAATHI_UI_PORT: uiPort,
+      RAATSAATHI_API_PORT: apiPort,
+      ALLOWED_ORIGIN: url,
+      VITE_API_URL: '',
+      ROUTE_SERVICE: '',
+      RAATSAATHI_DEMO_ROUTING: '0',
+    },
     url,
     reuseExistingServer: false,
     timeout: 60000,

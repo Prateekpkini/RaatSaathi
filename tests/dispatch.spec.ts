@@ -138,9 +138,9 @@ test('walk-in after approval requires manual resolution and keeps the same code'
 })
 
 test('eligibility, inputs, keyboard, stale capacity, decline and cancellation', async ({ page: p }) => {
-  await click(p, 'List view')
+  await click(p, 'List')
   await expect(p.getByText(/Waiting · No room/)).toBeVisible()
-  await click(p, 'Map view')
+  await click(p, 'Overview')
   await p.locator('.party').first().focus()
   await expect(p.locator('.family.highlight')).toHaveCount(1)
   await p.keyboard.press('Enter')

@@ -11,12 +11,14 @@
     "verify": "node scripts/run.mjs verify",
     "lint": "eslint src tests scripts && node scripts/run.mjs lint",
     "build": "tsc --noEmit && vite build",
+    "build:hosting": "node scripts/hosting.mjs",
     "benchmark": "node scripts/run.mjs benchmark",
     "e2e": "playwright test",
     "aws:smoke": "node scripts/run.mjs smoke"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "^5.2.5",
+    "leaflet": "1.9.4",
     "lucide-react": "^0.545.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1"
@@ -25,6 +27,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.36.0",
     "@playwright/test": "^1.56.0",
+    "@types/leaflet": "1.9.21",
     "@types/node": "^22.18.6",
     "@types/react": "^19.1.16",
     "@types/react-dom": "^19.1.9",

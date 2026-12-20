@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 export type Mode = 'nearest' | 'joint'
+export type Point = [longitude: number, latitude: number]
 export type Entry = { size: number; zone: string; access: boolean; consent: boolean }
 export type Family = Entry & {
   id: string
@@ -45,6 +46,12 @@ export type Board = {
   paused: boolean
   fixture: string
   freshFor: number
+  roadTimes?: Record<string, Record<string, number | null>>
+  geography: {
+    destinations: Record<string, string>
+    pickups: Record<string, { label: string; point: Point }>
+    zones: Record<string, string>
+  }
 }
 export type Change = {
   kind: string
@@ -53,6 +60,13 @@ export type Change = {
   mode?: Mode
   code?: string
   entry?: Entry
+  point?: Point
+  shelter?: string
+}
+export function journey(b: Board, f: Family, site: string) {
+  if (!b.roadTimes) return b.zones[f.zone][site] + ' min'
+  const seconds = b.roadTimes[f.id]?.[site]
+  return seconds == null ? 'Estimate unavailable' : Math.round(seconds / 6) / 10 + ' min'
 }
 export const total = (b: Board) => b.families.reduce((n, f) => n + f.size, 0)
 export const plural = (n: number) => (n === 1 ? '1 person' : n + ' people')
@@ -68,7 +82,8 @@ export class Failure extends Error {
     this.status = status
   }
 }
-const base = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api/sessions'
+export const apiRoot = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api'
+const base = apiRoot + '/sessions'
 export async function request(path: string, body?: object): Promise<Board & { httpStatus: number }> {
   try {
     const response = await fetch(base + path, {

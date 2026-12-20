@@ -1,6 +1,15 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { ArrowRight, CirclePause, MapPin, Route, Check, List, Map as MapIcon } from 'lucide-react'
-import { type Board, type Mode, type Plan, plural, total } from './model'
+import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  ArrowRight,
+  CirclePause,
+  MapPin,
+  Route,
+  Check,
+  List,
+  Map as MapIcon,
+  Network as NetworkIcon,
+} from 'lucide-react'
+import { type Board, type Mode, type Plan, journey, plural, total } from './model'
 import { Building, City, People } from './art'
 
 type Props = {
@@ -12,6 +21,7 @@ type Props = {
   open: (s: string) => void
   animate: boolean
 }
+export type BoardView = 'overview' | 'delhi' | 'list'
 
 function summary(b: Board, mode: Mode, p: Plan) {
   if (b.paused) return 'Committed places exceed capacity. Approvals paused for review.'
@@ -154,7 +164,9 @@ function Network({ b, plan, mode, focus, setFocus, open, animate }: Props) {
                       ? 'In'
                       : f.status === 'held'
                         ? 'Held'
-                        : b.zones[f.zone][site] + (small ? 'm' : ' min')}
+                        : journey(b, f, site)
+                            .replace('Estimate unavailable', '·')
+                            .replace(' min', small ? 'm' : ' min')}
                   </text>
                   {!small && (
                     <path
@@ -251,13 +263,11 @@ function Network({ b, plan, mode, focus, setFocus, open, animate }: Props) {
   )
 }
 
-export function MapPanel(props: Props) {
+export function MapPanel(
+  props: Props & { view: BoardView; setView: (view: BoardView) => void; delhi: ReactNode },
+) {
   const { b, plan, mode, open } = props
-  const [list, setList] = useState(false)
   const full = plan.people === total(b)
-  useLayoutEffect(() => {
-    if (b.events.length === 1 && b.version > 1) setList(false)
-  }, [b.version, b.events.length])
   const big = b.families.length > 3
   return (
     <section className={'map panel ' + (big ? 'many' : '')} aria-label="Allocation board">
@@ -273,7 +283,35 @@ export function MapPanel(props: Props) {
           {mode === 'joint' ? 'Joint plan' : 'Nearest first'}
         </div>
       </div>
-      {list ? (
+      <div className="map-modes" aria-label="Allocation view">
+        <button aria-pressed={props.view === 'overview'} onClick={() => props.setView('overview')}>
+          <NetworkIcon />
+          Overview
+        </button>
+        <button aria-pressed={props.view === 'delhi'} onClick={() => props.setView('delhi')}>
+          <MapIcon />
+          Delhi map
+        </button>
+        <button aria-pressed={props.view === 'list'} onClick={() => props.setView('list')}>
+          <List />
+          List
+        </button>
+        {props.view === 'delhi' && (
+          <button
+            className="queue-jump"
+            onClick={() => {
+              const queue = document.getElementById('dispatch-queue')
+              queue?.scrollIntoView({ block: 'start' })
+              queue?.focus({ preventScroll: true })
+            }}
+          >
+            Queue ↓
+          </button>
+        )}
+      </div>
+      {props.view === 'delhi' ? (
+        props.delhi
+      ) : props.view === 'list' ? (
         <div className="listView">
           {b.families.map((f) => {
             const k = plan.assigned[f.id]
@@ -285,7 +323,7 @@ export function MapPanel(props: Props) {
                 {k ? (
                   <>
                     <ArrowRight size={16} />
-                    {k} · {b.sites[k].name} · {b.zones[f.zone][k]} min
+                    {k} · {b.sites[k].name} · {journey(b, f, k)}
                   </>
                 ) : (
                   <span className="coral">Waiting · {plan.reasons[f.id]}</span>
@@ -307,35 +345,35 @@ export function MapPanel(props: Props) {
           <Network {...props} />
         </div>
       )}
-      <div className="legend">
-        {b.families.some((f) => plan.assigned[f.id] && ['pending', 'offered'].includes(f.status)) && (
-          <span>
-            <i className={'sample ' + (mode === 'joint' ? 'green' : '')} />
-            Proposed
+      {props.view !== 'delhi' && (
+        <div className="legend">
+          {b.families.some((f) => plan.assigned[f.id] && ['pending', 'offered'].includes(f.status)) && (
+            <span>
+              <i className={'sample ' + (mode === 'joint' ? 'green' : '')} />
+              Proposed
+            </span>
+          )}
+          {Object.keys(plan.reasons).length > 0 && (
+            <span>
+              <CirclePause size={15} className="coral" />
+              Waiting
+            </span>
+          )}
+          {b.families.some((f) => f.status === 'held') && (
+            <span>
+              <Check size={16} className="mint" />
+              Held
+            </span>
+          )}
+          {b.families.some((f) => f.status === 'arrived') && <span>Arrived</span>}
+          <span className="schematic">
+            Schematic · {b.roadTimes ? 'Road estimates' : 'Simulated times'}
           </span>
-        )}
-        {Object.keys(plan.reasons).length > 0 && (
-          <span>
-            <CirclePause size={15} className="coral" />
-            Waiting
-          </span>
-        )}
-        {b.families.some((f) => f.status === 'held') && (
-          <span>
-            <Check size={16} className="mint" />
-            Held
-          </span>
-        )}
-        {b.families.some((f) => f.status === 'arrived') && <span>Arrived</span>}
-        <span className="schematic">Schematic · Simulated times</span>
-        {!b.families.some((f) => f.status === 'held' || f.status === 'arrived') && (
-          <span className="shortLegend">Simulated min</span>
-        )}
-        <button onClick={() => setList(!list)}>
-          {list ? <MapIcon size={16} /> : <List size={17} />}
-          {list ? 'Map' : 'List'} view
-        </button>
-      </div>
+          {!b.families.some((f) => f.status === 'held' || f.status === 'arrived') && (
+            <span className="shortLegend">{b.roadTimes ? 'Road estimates' : 'Simulated min'}</span>
+          )}
+        </div>
+      )}
     </section>
   )
 }

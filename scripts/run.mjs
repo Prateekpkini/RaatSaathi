@@ -32,6 +32,7 @@ switch (process.argv[2]) {
     const uiOrigin = 'http://127.0.0.1:' + uiPort
     const apiOrigin = 'http://127.0.0.1:' + apiPort
     process.env.ALLOWED_ORIGIN ||= uiOrigin
+    process.env.RAATSAATHI_DEMO_ROUTING ??= '1'
     if (process.argv[2] === 'dynamo') {
       python('scripts.smoke', '--init')
       process.env.TABLE_NAME = 'RaatSaathiLocal'
