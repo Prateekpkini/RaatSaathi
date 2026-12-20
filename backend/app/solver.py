@@ -118,8 +118,25 @@ def proposals(state, sites):
         for key, site in sites.items()
     ]
     sizes = [f["size"] for f in waiting]
+    measured = state.get("roadTimes")
+
+    def minutes(f, site):
+        if measured is None:
+            return ZONES[f["zone"]][site]
+        duration = measured.get(f["id"], {}).get(site)
+        return None if duration is None else duration / 60
+
+    def reason(f, key, site):
+        return exclusion(f, key, site) or (
+            "Step-free access unknown at this directory site"
+            if measured is not None and f["access"]
+            else "Road estimate unavailable"
+            if minutes(f, key) is None
+            else None
+        )
+
     costs = [
-        [None if exclusion(f, k, s) else ZONES[f["zone"]][k] for k, s in sites.items()]
+        [None if reason(f, k, s) else minutes(f, k) for k, s in sites.items()]
         for f in waiting
     ]
 
@@ -130,7 +147,7 @@ def proposals(state, sites):
         reasons = {}
         for f, j, row in zip(waiting, choices, costs):
             if j == len(names):
-                why = [exclusion(f, k, s) for k, s in sites.items()]
+                why = [reason(f, k, s) for k, s in sites.items()]
                 reasons[f["id"]] = (
                     " · ".join(dict.fromkeys(why))
                     if all(why)
@@ -150,7 +167,7 @@ def proposals(state, sites):
             remaining=remaining,
             reasons=reasons,
             people=sum(f["size"] for f in matched),
-            minutes=sum(ZONES[f["zone"]][assigned[f["id"]]] for f in matched),
+            minutes=round(sum(minutes(f, assigned[f["id"]]) or 0 for f in matched), 1),
         )
 
     nearest, joint = plan("nearest"), plan("joint")

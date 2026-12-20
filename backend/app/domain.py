@@ -48,6 +48,7 @@ class Action(BaseModel):
         "pickup",
         "destination",
         "fixture-times",
+        "road-times",
     ]
     family: str | None = Field(None, pattern=r"^F0[1-8]$")
     site: Literal["A", "B"] | None = None
