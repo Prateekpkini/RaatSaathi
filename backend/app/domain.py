@@ -4,6 +4,8 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from .delhi import Point, SHELTERS, destinations, geography
+from .simulation import record_proposal
 from .solver import MAX_FAMILIES, ZONES, FRESH_SECONDS, exclusion, inventory, proposals
 
 HOLD_SECONDS = 600
@@ -21,6 +23,7 @@ class Entry(BaseModel):
     zone: str = Field(max_length=30)
     access: bool
     consent: bool
+    pickup: Point | None = None
 
 
 class Action(BaseModel):
@@ -42,12 +45,17 @@ class Action(BaseModel):
         "reset",
         "limited",
         "resolve",
+        "pickup",
+        "destination",
+        "fixture-times",
     ]
     family: str | None = Field(None, pattern=r"^F0[1-8]$")
     site: Literal["A", "B"] | None = None
     mode: Literal["joint", "nearest"] | None = None
     entry: Entry | None = None
     code: str | None = Field(None, pattern=r"^[0-9]{6}$")
+    point: Point | None = None
+    shelter: str | None = Field(None, pattern=r"^[0-9]{3}$")
 
 
 def log(state, now, actor, message):
@@ -154,6 +162,7 @@ def view(state, now):
         zones=ZONES,
         paused=paused(sites),
         plans=proposals(state, sites),
+        geography=geography(state),
         freshFor=FRESH_SECONDS,
     )
 
@@ -167,12 +176,44 @@ def apply(state, action, clock):
     site = state["sites"].get(action.site)
     if kind in ("reset", "limited"):
         fresh = seed(clock, "limited" if kind == "limited" else "default")
+        state.pop("destinations", None)
+        state.pop("roadTimes", None)
         fresh.update(version=state["version"], keys=state["keys"])
         state.update(fresh)
         return
     if kind == "advance":
         state["offset"] += HOLD_SECONDS + 1
         log(state, now + HOLD_SECONDS + 1, "Demo", "Advanced time by 10 min 1 sec")
+    elif kind in ("pickup", "destination", "fixture-times"):
+        if kind == "pickup":
+            if not family or family["status"] != "pending" or not action.point:
+                raise Problem("Choose a demo pickup for a pending family")
+            family["pickup"] = action.point
+            log(state, now, "Coordinator", f"{family['id']} simulated pickup moved")
+        elif kind == "destination":
+            if not site or action.shelter not in SHELTERS:
+                raise Problem("Choose a valid demo slot and directory shelter", 422)
+            mapping = destinations(state)
+            if any(
+                key != action.site and code == action.shelter
+                for key, code in mapping.items()
+            ):
+                raise Problem("This shelter already represents another slot")
+            if any(
+                f.get("site") == action.site and f["status"] in ("held", "arrived")
+                for f in families
+            ):
+                raise Problem("This slot has a hold or an arrival")
+            state["destinations"] = dict(mapping, **{action.site: action.shelter})
+            for group in families:
+                group["declined"] = [
+                    key for key in group["declined"] if key != action.site
+                ]
+            log(state, now, "Coordinator", f"{action.site} map destination changed")
+        else:
+            log(state, now, "Coordinator", "Restored simulated fixture journey times")
+        state.pop("roadTimes", None)
+        withdraw(state, now)
     elif kind in ("refresh", "walk", "stale", "resolve"):
         if not site:
             raise Problem("Choose a shelter", 422)
@@ -207,7 +248,11 @@ def apply(state, action, clock):
         if not family or family["status"] != "pending":
             raise Problem("Only pending requests can be edited")
         withdraw(state, now)
-        family.update(action.entry.model_dump())
+        data = action.entry.model_dump(exclude_unset=True)
+        if family.get("zone") != action.entry.zone:
+            family.pop("pickup", None)
+        family.update(data)
+        state.pop("roadTimes", None)
         log(
             state,
             now,
@@ -228,12 +273,7 @@ def apply(state, action, clock):
         for f in offers:
             f.update(status="offered", site=assignments[f["id"]])
         state["sent"] = action.mode
-        log(
-            state,
-            now,
-            "Coordinator",
-            f"Sent {len(offers)} proposals · {action.mode} plan",
-        )
+        record_proposal(state["events"], now, offers, action.mode)
     else:
         if not family or not site or family.get("site") != action.site:
             raise Problem("This request has changed. Review the latest plan.")

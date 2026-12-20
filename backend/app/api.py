@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from mangum import Mangum
 
+from .delhi import REFERENCE, SHELTERS
 from .domain import Action, Problem, apply, expire, seed, view
 from .store import repository
 
@@ -66,6 +67,16 @@ def create_app(store, clock=time.time):
             if store.save(str(sid), state, state["version"] - 1):
                 return state, now
         raise Problem("Busy scenario. Please refresh.")
+
+    @app.get("/api/delhi/directory")
+    def directory():
+        return list(SHELTERS.values())
+
+    @app.get("/api/delhi/directory/{code}/reference")
+    def contacts(code: str):
+        if code not in REFERENCE:
+            raise Problem("Directory record unavailable", 404)
+        return REFERENCE[code]
 
     @app.post("/api/sessions", status_code=201)
     def start(request: Request, fixture: Literal["default", "claims"] = "default"):

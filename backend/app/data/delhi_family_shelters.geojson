@@ -1,0 +1,474 @@
+{
+  "type": "FeatureCollection",
+  "name": "Delhi family shelters | DUSIB reference snapshot",
+  "metadata": {
+    "checkedOn": "2026-12-20",
+    "source": "Delhi Urban Shelter Improvement Board",
+    "directoryUrl": "https://delhishelterboard.in/occupancy-report/index-ag2.php",
+    "mapUrl": "https://delhishelterboard.in/night-shelter/map/",
+    "controlRoomSource": "https://delhishelterboard.in/main/?page_id=3346",
+    "controlRoom": {
+      "name": "DUSIB Shelter Homes Control Room",
+      "tollFree": "14461",
+      "phones": [
+        "011-2337-8789",
+        "011-2337-0560"
+      ],
+      "email": "dusibnightshelter@gmail.com"
+    },
+    "use": "Read-only reference snapshot. No current occupancy, availability, booking or contact action. Verify directory details independently before real-world use.",
+    "coordinateSystem": "GeoJSON WGS84 [longitude, latitude]. Source link pairs normalised to Delhi bounds. Some sites share a building or approximate map pin."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "id": "036",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.26316,
+          28.57724
+        ]
+      },
+      "properties": {
+        "nsCode": "036",
+        "displayName": "Kilokari Village, Ring Road",
+        "officialName": "Kilokari Village near circle office, Ring Road",
+        "district": "South East",
+        "purpose": "Families",
+        "siteType": "RCC BUILDING",
+        "publishedCapacity": 90,
+        "cluster": "Cluster-15",
+        "agency": "Janpahal",
+        "agencyEmail": "janpahal@gmail.com",
+        "agencyPhone": "9811520860",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=36",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "091",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.21135,
+          28.58023
+        ]
+      },
+      "properties": {
+        "nsCode": "091",
+        "displayName": "Safdarjung Airport Flyover",
+        "officialName": "Safdarjung Near Safdarjang Airport Flyover",
+        "district": "New Delhi",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-14",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=91",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "113",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.2361046,
+          28.6518361
+        ]
+      },
+      "properties": {
+        "nsCode": "113",
+        "displayName": "Jama Masjid III",
+        "officialName": "Jama Masjid ( iii ) Family",
+        "district": "Central",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-9",
+        "agency": "Sadik Masih Medical Social Servant Society",
+        "agencyEmail": "smmsss94@gmail.com",
+        "agencyPhone": "9811025437",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=113",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "114",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.2361519,
+          28.6505814
+        ]
+      },
+      "properties": {
+        "nsCode": "114",
+        "displayName": "Jama Masjid IV",
+        "officialName": "Jama Masjid-IV",
+        "district": "Central",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-9",
+        "agency": "Sadik Masih Medical Social Servant Society",
+        "agencyEmail": "smmsss94@gmail.com",
+        "agencyPhone": "9811025437",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=114",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "117",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.20916,
+          28.62783
+        ]
+      },
+      "properties": {
+        "nsCode": "117",
+        "displayName": "Raza Bazar, Bangla Sahib",
+        "officialName": "Raza Bazar, Bangla Sahib",
+        "district": "New Delhi",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-13",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=117",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "131",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.2781865,
+          28.6205184
+        ]
+      },
+      "properties": {
+        "nsCode": "131",
+        "displayName": "Akshardham Metro",
+        "officialName": "Akshardham Temple near Metro Station",
+        "district": "East",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-12",
+        "agency": "Maa Astha Samajik Vikas Sewa Sansthan",
+        "agencyEmail": "maaasthadelhi@gmail.com",
+        "agencyPhone": "8826438777",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=131",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "137",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.12429,
+          28.65062
+        ]
+      },
+      "properties": {
+        "nsCode": "137",
+        "displayName": "Raja Garden II",
+        "officialName": "Raja Garden -II Near Raja Garden Chowk, Opposite City Square Mall.",
+        "district": "West",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-7",
+        "agency": "Safe Approach for Nascent Termination of Social Hazard",
+        "agencyEmail": "ngosantosh@gmail.com",
+        "agencyPhone": "8527689963",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=137",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "181",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.073435,
+          28.6944433
+        ]
+      },
+      "properties": {
+        "nsCode": "181",
+        "displayName": "JJR Colony, Sultanpuri",
+        "officialName": "A- Block JJR Colony Sultanpuri",
+        "district": "North West",
+        "purpose": "Families",
+        "siteType": "RCC BUILDING",
+        "publishedCapacity": 120,
+        "cluster": "Cluster-16",
+        "agency": "Maa Astha Samajik Vikas Sewa Sansthan",
+        "agencyEmail": "maaasthadelhi@gmail.com",
+        "agencyPhone": "8826438777",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=181",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "198",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.2408867,
+          28.5917817
+        ]
+      },
+      "properties": {
+        "nsCode": "198",
+        "displayName": "Nizamuddin Basti, Ground Floor",
+        "officialName": "Nizamuddin Basti near Hazrat Nizamuddin Dargah (G.F.)",
+        "district": "South East",
+        "purpose": "Families",
+        "siteType": "RCC BUILDING",
+        "publishedCapacity": 123,
+        "cluster": "Cluster-13",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=198",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "218",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.2278411,
+          28.5894724
+        ]
+      },
+      "properties": {
+        "nsCode": "218",
+        "displayName": "Sai Baba Mandir, Lodhi Road",
+        "officialName": "Near Sai Baba Mandir Lodhi road",
+        "district": "South East",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-13",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=218",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "226",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.1476917,
+          28.68317
+        ]
+      },
+      "properties": {
+        "nsCode": "226",
+        "displayName": "Britannia Chowk",
+        "officialName": "Near Britainia Chowk",
+        "district": "North West",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 70,
+        "cluster": "Cluster-7",
+        "agency": "Safe Approach for Nascent Termination of Social Hazard",
+        "agencyEmail": "ngosantosh@gmail.com",
+        "agencyPhone": "8527689963",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=226",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "233",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.20966,
+          28.62767
+        ]
+      },
+      "properties": {
+        "nsCode": "233",
+        "displayName": "Bangla Sahib, Site 5",
+        "officialName": "Bangla Sahib Gurudwara Site-5",
+        "district": "New Delhi",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-13",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=233",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "236",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.2562883,
+          28.5881717
+        ]
+      },
+      "properties": {
+        "nsCode": "236",
+        "displayName": "Sarai Kale Khan, Cabin 2",
+        "officialName": "Sarai Kale Khan Near Bus Terminal Pota Cabin No. 2 (Parking Side)",
+        "district": "South East",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 180,
+        "cluster": "Cluster-15",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=236",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "245",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.1809116,
+          28.5530831
+        ]
+      },
+      "properties": {
+        "nsCode": "245",
+        "displayName": "Munirka",
+        "officialName": "Munirka (Family)",
+        "district": "New Delhi",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 50,
+        "cluster": "Cluster-14",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=245",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "250",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.2563,
+          28.58813
+        ]
+      },
+      "properties": {
+        "nsCode": "250",
+        "displayName": "Sarai Kale Khan, Parking",
+        "officialName": "Sarai Kale Khan in Parking",
+        "district": "South East",
+        "purpose": "Families",
+        "siteType": "PORTA CABIN",
+        "publishedCapacity": 150,
+        "cluster": "Cluster-15",
+        "agency": "SPYM",
+        "agencyEmail": "hrcsouth@spym.org",
+        "agencyPhone": "9990387222",
+        "contactScope": "Managing agency listed by DUSIB. Not a direct shelter line.",
+        "controlRoomPhone": "14461",
+        "sourceUrl": "https://www.delhishelterboard.in/occupancy-report/ns-detail.php?nsid=250",
+        "coordinateSource": "https://delhishelterboard.in/night-shelter/map/",
+        "sourceCheckedOn": "2026-12-20",
+        "pinPrecision": "Directory point, entrance unverified"
+      }
+    }
+  ]
+}
