@@ -27,6 +27,11 @@ switch (process.argv[2]) {
   }
   case 'dynamo':
   case 'dev': {
+    const apiPort = process.env.RAATSAATHI_API_PORT || '8000'
+    const uiPort = process.env.RAATSAATHI_UI_PORT || '5173'
+    const uiOrigin = 'http://127.0.0.1:' + uiPort
+    const apiOrigin = 'http://127.0.0.1:' + apiPort
+    process.env.ALLOWED_ORIGIN ||= uiOrigin
     if (process.argv[2] === 'dynamo') {
       python('scripts.smoke', '--init')
       process.env.TABLE_NAME = 'RaatSaathiLocal'
@@ -38,7 +43,7 @@ switch (process.argv[2]) {
 
     const api = spawn(
       py,
-      ['-m', 'uvicorn', 'backend.app.api:app', '--host', '127.0.0.1', '--port', '8000'],
+      ['-m', 'uvicorn', 'backend.app.api:app', '--host', '127.0.0.1', '--port', apiPort],
       { stdio: 'inherit' },
     )
     let ui
@@ -59,10 +64,10 @@ switch (process.argv[2]) {
     const deadline = Date.now() + 30000
     while (!stopped) {
       try {
-        const response = await fetch('http://127.0.0.1:8000/api/sessions', {
+        const response = await fetch(apiOrigin + '/api/sessions', {
           method: 'OPTIONS',
           headers: {
-            Origin: process.env.ALLOWED_ORIGIN || 'http://127.0.0.1:5173',
+            Origin: process.env.ALLOWED_ORIGIN,
             'Access-Control-Request-Method': 'POST',
           },
           signal: AbortSignal.timeout(1000),
@@ -79,7 +84,7 @@ switch (process.argv[2]) {
       await new Promise((done) => setTimeout(done, 200))
     }
     if (!stopped) {
-      console.log('RaatSaathi → http://127.0.0.1:5173')
+      console.log('RaatSaathi → ' + uiOrigin)
       ui = spawn(process.execPath, [resolve('node_modules/vite/bin/vite.js')], { stdio: 'inherit' })
       ui.on('exit', stop)
     }

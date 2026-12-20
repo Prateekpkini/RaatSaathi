@@ -102,7 +102,7 @@ function Network({ b, plan, mode, focus, setFocus, open, animate }: Props) {
             <g
               key={mode + f.id + (site || '')}
               className={'path ' + (focus && !active ? 'fade' : '')}
-              style={{ animationDelay: i * 135 + 'ms' }}
+              style={{ animationDelay: Math.min(i * 135, 600) + 'ms' }}
               color={color}
             >
               <path d={path} stroke="#091522" strokeWidth="8" fill="none" opacity=".8" />

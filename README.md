@@ -40,7 +40,7 @@ npx playwright install chromium --only-shell
 npm run e2e
 ```
 
-`verify` runs ESLint, Ruff, Python tests, exhaustive synthetic checks, TypeScript and the production Vite build. The Playwright suite starts the dev server if needed. On Linux install browser system dependencies if prompted. Set `CAPTURE=1` for the browser suite to refresh the eight opening and joint screenshots under `docs/`. Set `DYNAMO_TEST=1` with DynamoDB Local running and the dev ports free to run against the DynamoDB adapter. The two runtime options use the same API and rules.
+`verify` runs ESLint, Ruff, Python tests, exhaustive synthetic checks, TypeScript and the production Vite build. Playwright starts separate local services so the review app can stay open on port 5173. SQLite tests use ports 5174 and 8001. Set `DYNAMO_TEST=1` with the emulator running on 8100 to test DynamoDB Local on ports 5175 and 8002. On Linux, install browser system dependencies if prompted. Set `CAPTURE=1` to refresh the eight opening and joint screenshots under `docs/`.
 
 `npm run benchmark` independently enumerates 7,776 ordered synthetic cases and regenerates [the board's evidence](src/benchmark.json). A subset-sum oracle found 2,064 cases with a complete solution.
 

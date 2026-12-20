@@ -261,7 +261,7 @@ export default function App() {
   const [selection, setSelection] = useState({ kind: '', id: '', version: 0 })
   const [focus, setFocus] = useState('')
   const [choice, setChoice] = useState<Mode>('nearest')
-  const [animating, setAnimating] = useState(false)
+  const [animation, setAnimation] = useState<number | null>(null)
   const [note, setNote] = useState('')
   const { kind, id, version } = selection
   const opener = useRef<HTMLElement | null>(null)
@@ -291,6 +291,11 @@ export default function App() {
     const timer = setTimeout(() => setNote(''), 2300)
     return () => clearTimeout(timer)
   }, [note])
+  useEffect(() => {
+    if (animation === null) return
+    const timer = window.setTimeout(() => setAnimation(null), 1100)
+    return () => window.clearTimeout(timer)
+  }, [animation])
   useEffect(() => {
     if (b?.sent) setChoice(b.sent)
     if (b && b.events.length === 1 && b.version > 1) {
@@ -326,7 +331,6 @@ export default function App() {
   const pending = b.families.filter((f) => f.status === 'pending')
   const offers = pending.filter((f) => plan.assigned[f.id])
   const allMatched = total(b) === plan.people
-  const processing = busy || animating
   const stale = Object.values(b.sites).some((x) => x.stale)
   const change = async (c: Change, rev = kind ? version : b.version) => {
     const result = await act(c, rev)
@@ -342,15 +346,13 @@ export default function App() {
     }
   }
   const compare = async () => {
-    if (processing) return
+    if (busy) return
     const updated = await sync('/plan', {})
     if (!updated || updated.sent) return
     setChoice(mode === 'nearest' ? 'joint' : 'nearest')
-    setAnimating(true)
-    setTimeout(
-      () => setAnimating(false),
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 900,
-    )
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setAnimation(performance.now())
+    }
   }
   const status = (family: Family) => {
     const k = plan.assigned[family.id]
@@ -495,13 +497,13 @@ export default function App() {
         ) : (
           <>
             {mode === 'nearest' ? (
-              <button className="primary" disabled={processing} onClick={compare}>
+              <button className="primary" disabled={busy} onClick={compare}>
                 <GitFork className="fork" />
-                {processing ? 'Planning…' : 'Plan together'}
+                {busy ? 'Planning…' : 'Plan together'}
                 <ArrowRight />
               </button>
             ) : (
-              <button className="primary" disabled={processing} onClick={() => open('review')}>
+              <button className="primary" disabled={busy} onClick={() => open('review')}>
                 <Layers />
                 {allMatched ? 'Review & send' : 'Review shortfall'}
                 <ArrowRight />
@@ -509,7 +511,7 @@ export default function App() {
             )}
             <button
               className="secondary"
-              disabled={processing}
+              disabled={busy}
               onClick={mode === 'joint' ? compare : () => open('review')}
             >
               {mode === 'joint' ? (
@@ -648,7 +650,7 @@ export default function App() {
             focus={focus}
             setFocus={setFocus}
             open={detail}
-            animate={animating}
+            animate={animation !== null}
           />
           {caretaker ? carePanel : queue}
         </div>

@@ -35,6 +35,8 @@ test.beforeEach(async ({ page }) => {
   track(page)
   await page.goto('/')
   await score(page, 5)
+  const runtime = process.env.DYNAMO_TEST === '1' ? 'DynamoDB Local' : 'Local SQLite'
+  await expect(page.locator('.runtime')).toHaveText(runtime)
   await page.evaluate(() => document.fonts.ready)
 })
 test.afterEach(() => expect(errors).toEqual([]))
